@@ -1,0 +1,24 @@
+# Virtual environments
+venv/
+**/venv/
+.venv/
+.venv311/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Node
+node_modules/
+dist/
+
+# Databases
+*.db
+*.db-journal
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/

@@ -1,0 +1,21 @@
+Run this project step by step
+
+1. Activate the Python environment
+   cd C:\Users\AU\Desktop\project
+   .venv311\Scripts\activate
+
+2. Start the backend API
+   cd C:\Users\AU\Desktop\project\age_gen_detect
+   python backapi.py
+
+3. Start the webcam detection script
+   cd C:\Users\AU\Desktop\project\age_gen_detect
+   python p1.py
+
+4. Start the React frontend
+   cd C:\Users\AU\Desktop\project\DemogAlx
+   npm install
+   npm run dev
+
+5. Open the app in your browser
+   http://localhost:3030/

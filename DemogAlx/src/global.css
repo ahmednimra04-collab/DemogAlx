@@ -1,0 +1,18 @@
+/* scrollbar */
+@import 'simplebar-react/dist/simplebar.min.css';
+
+/* hidden PDF download anchor (triggered programmatically) */
+.hidden-link {
+  display: none;
+}
+
+/* smooth page scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* keep chart text consistent with the interface */
+.apexcharts-text,
+.apexcharts-legend-text {
+  font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif !important;
+}
