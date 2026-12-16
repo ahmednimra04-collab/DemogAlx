@@ -26,6 +26,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     fontFamily: 'Helvetica',
     color: COLORS.ink,
+    flexDirection: 'column',
   },
   topBar: {
     flexDirection: 'row',
@@ -71,8 +72,8 @@ const styles = StyleSheet.create({
     height: 4,
     borderRadius: 2,
     overflow: 'hidden',
-    marginTop: 14,
-    marginBottom: 18,
+    marginTop: 16,
+    marginBottom: 22,
   },
   stripeSeg: {
     flexGrow: 1,
@@ -80,13 +81,13 @@ const styles = StyleSheet.create({
   },
   kpiRow: {
     flexDirection: 'row',
-    marginBottom: 20,
+    marginBottom: 28,
   },
   kpiCard: {
     flexGrow: 1,
     flexBasis: 0,
     marginRight: 10,
-    paddingVertical: 12,
+    paddingVertical: 15,
     paddingHorizontal: 12,
     borderRadius: 10,
     backgroundColor: '#F6F2FF',
@@ -103,9 +104,12 @@ const styles = StyleSheet.create({
   kpiCardPink: {
     backgroundColor: '#FFECF5',
   },
+  kpiCardAmber: {
+    backgroundColor: '#FFF4E1',
+  },
   kpiLabel: {
     fontSize: 8,
-    letterSpacing: 0.9,
+    letterSpacing: 0.8,
     textTransform: 'uppercase',
     fontFamily: 'Helvetica-Bold',
     color: COLORS.muted,
@@ -114,7 +118,7 @@ const styles = StyleSheet.create({
     color: '#D9CFFF',
   },
   kpiValue: {
-    marginTop: 6,
+    marginTop: 7,
     fontSize: 22,
     fontFamily: 'Helvetica-Bold',
     color: COLORS.ink,
@@ -128,8 +132,11 @@ const styles = StyleSheet.create({
   kpiValuePink: {
     color: '#C63B80',
   },
+  kpiValueAmber: {
+    color: '#B26A00',
+  },
   kpiHint: {
-    marginTop: 3,
+    marginTop: 5,
     fontSize: 8,
     color: COLORS.muted,
   },
@@ -137,13 +144,13 @@ const styles = StyleSheet.create({
     color: '#D9CFFF',
   },
   section: {
-    marginBottom: 20,
+    marginBottom: 30,
   },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 9,
+    marginBottom: 11,
   },
   sectionTitle: {
     fontSize: 12,
@@ -160,7 +167,7 @@ const styles = StyleSheet.create({
   splitItem: {
     flexGrow: 1,
     flexBasis: 0,
-    marginRight: 14,
+    marginRight: 20,
   },
   splitItemLast: {
     marginRight: 0,
@@ -168,15 +175,19 @@ const styles = StyleSheet.create({
   splitLabelRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 4,
+    alignItems: 'center',
+    marginBottom: 6,
   },
   splitLabel: {
     fontSize: 9,
     fontFamily: 'Helvetica-Bold',
     color: COLORS.ink,
   },
+  splitMeta: {
+    fontSize: 8.5,
+    color: COLORS.muted,
+  },
   splitPercent: {
-    fontSize: 9,
     fontFamily: 'Helvetica-Bold',
   },
   track: {
@@ -192,37 +203,76 @@ const styles = StyleSheet.create({
   tableHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingBottom: 6,
+    paddingBottom: 7,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
   },
   th: {
-    fontSize: 7.5,
+    fontSize: 7,
     fontFamily: 'Helvetica-Bold',
     color: COLORS.muted,
     textTransform: 'uppercase',
-    letterSpacing: 0.7,
+    letterSpacing: 0.4,
+  },
+  thRight: {
+    textAlign: 'right',
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 6.5,
+    paddingVertical: 11.5,
     borderBottomWidth: 1,
     borderBottomColor: '#F4F1FA',
   },
-  rowLast: {
-    borderBottomWidth: 0,
+  rowSummary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingTop: 12,
+    paddingBottom: 4,
+    borderTopWidth: 1.5,
+    borderTopColor: '#D9CFF5',
   },
-  rangeCell: {
-    width: 56,
-    fontSize: 9,
-    fontFamily: 'Helvetica-Bold',
-    color: COLORS.ink,
+  colRange: {
+    width: 54,
+    paddingRight: 6,
+    flexShrink: 0,
+  },
+  colMen: {
+    width: 38,
+    paddingRight: 6,
+    flexShrink: 0,
+  },
+  colWomen: {
+    width: 46,
+    paddingRight: 6,
+    flexShrink: 0,
+  },
+  colRatio: {
+    width: 46,
+    paddingRight: 6,
+    flexShrink: 0,
+  },
+  colShare: {
+    width: 44,
+    paddingRight: 6,
+    flexShrink: 0,
+  },
+  colTotal: {
+    width: 46,
+    flexShrink: 0,
   },
   barCell: {
     flexGrow: 1,
     flexBasis: 0,
-    paddingRight: 14,
+    paddingRight: 12,
+  },
+  rangeCell: {
+    fontSize: 9,
+    fontFamily: 'Helvetica-Bold',
+    color: COLORS.ink,
+  },
+  rangeCellSummary: {
+    color: COLORS.purple,
   },
   barTrack: {
     height: 8,
@@ -240,22 +290,43 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.pink,
   },
   numCell: {
-    width: 38,
     fontSize: 9,
     color: COLORS.ink,
     textAlign: 'right',
   },
-  numCellTotal: {
-    width: 42,
+  ratioCell: {
+    fontSize: 8.5,
+    color: COLORS.ink,
+    textAlign: 'right',
+  },
+  shareCell: {
+    fontSize: 9,
+    color: COLORS.muted,
+    textAlign: 'right',
+  },
+  totalCell: {
     fontSize: 9,
     fontFamily: 'Helvetica-Bold',
     color: COLORS.purple,
     textAlign: 'right',
   },
+  summaryCell: {
+    fontFamily: 'Helvetica-Bold',
+    color: COLORS.ink,
+  },
+  summaryTotal: {
+    fontFamily: 'Helvetica-Bold',
+    color: COLORS.purple,
+  },
+  emptyNote: {
+    paddingVertical: 16,
+    fontSize: 9,
+    color: COLORS.muted,
+  },
   legendRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 10,
+    marginTop: 16,
   },
   legendItem: {
     flexDirection: 'row',
@@ -272,8 +343,54 @@ const styles = StyleSheet.create({
     fontSize: 8,
     color: COLORS.muted,
   },
+  legendHint: {
+    fontSize: 8,
+    color: '#8A82A8',
+  },
+  highlightRow: {
+    flexDirection: 'row',
+    marginBottom: 6,
+  },
+  highlightCard: {
+    flexGrow: 1,
+    flexBasis: 0,
+    marginRight: 12,
+    paddingVertical: 13,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    backgroundColor: COLORS.faint,
+  },
+  highlightCardLast: {
+    marginRight: 0,
+  },
+  highlightCardPurple: {
+    backgroundColor: '#F6F2FF',
+  },
+  highlightCardBlue: {
+    backgroundColor: '#EAF2FF',
+  },
+  highlightCardPink: {
+    backgroundColor: '#FFECF5',
+  },
+  highlightLabel: {
+    fontSize: 7.5,
+    fontFamily: 'Helvetica-Bold',
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+    color: COLORS.muted,
+  },
+  highlightValue: {
+    marginTop: 6,
+    fontSize: 18,
+    fontFamily: 'Helvetica-Bold',
+  },
+  highlightHint: {
+    marginTop: 4,
+    fontSize: 8,
+    color: COLORS.muted,
+  },
   footer: {
-    marginTop: 14,
+    marginTop: 'auto',
     paddingTop: 10,
     borderTopWidth: 1,
     borderTopColor: COLORS.border,
@@ -288,6 +405,27 @@ const styles = StyleSheet.create({
 
 const STRIPE_COLORS = [COLORS.purple, COLORS.violet, COLORS.pink, COLORS.amber, COLORS.mint];
 
+function formatRatio(primary, secondary) {
+  if (!primary && !secondary) {
+    return '—';
+  }
+
+  if (!secondary) {
+    return `${primary} : 0`;
+  }
+
+  const value = primary / secondary;
+  return `${value >= 10 ? value.toFixed(0) : value.toFixed(2)} : 1`;
+}
+
+function formatShare(value, total) {
+  if (!total) {
+    return '0.0%';
+  }
+
+  return `${((value / total) * 100).toFixed(1)}%`;
+}
+
 const PdfReport = ({
   maleTotal = 0,
   femaleTotal = 0,
@@ -297,7 +435,31 @@ const PdfReport = ({
 }) => {
   const total = totalVisits ?? maleTotal + femaleTotal;
   const maleShare = total ? Math.round((maleTotal / total) * 100) : 0;
-  const femaleShare = total ? Math.round((femaleTotal / total) * 100) : 0;
+  const femaleShare = total ? 100 - maleShare : 0;
+  const genderRatio = formatRatio(maleTotal, femaleTotal);
+
+  const visitGroups = ageGroups
+    .map((group) => {
+      const rowTotal = group.men + group.women;
+      let ratioValue = 0;
+      if (group.women > 0) {
+        ratioValue = group.men / group.women;
+      } else if (group.men > 0) {
+        ratioValue = Infinity;
+      }
+      return { ...group, rowTotal, ratioValue };
+    })
+    .filter((group) => group.rowTotal > 0);
+
+  const largestGroup = visitGroups.reduce(
+    (largest, group) => (!largest || group.rowTotal > largest.rowTotal ? group : largest),
+    null
+  );
+
+  const highestRatioGroup = visitGroups.reduce(
+    (highest, group) => (!highest || group.ratioValue > highest.ratioValue ? group : highest),
+    null
+  );
 
   const generatedAt = new Date().toLocaleString('en-GB', {
     day: 'numeric',
@@ -306,6 +468,13 @@ const PdfReport = ({
     hour: '2-digit',
     minute: '2-digit',
   });
+
+  const renderBar = (menWidth, womenWidth) => (
+    <View style={styles.barTrack}>
+      {menWidth > 0 && <View style={[styles.barMen, { width: `${menWidth}%` }]} />}
+      {womenWidth > 0 && <View style={[styles.barWomen, { width: `${womenWidth}%` }]} />}
+    </View>
+  );
 
   return (
     <Document title={`DemogAlx Customer Insights Report #${reportNumber}`} author="DemogAlx">
@@ -341,25 +510,32 @@ const PdfReport = ({
             <Text style={styles.kpiHint}>{maleShare}% of all visits</Text>
           </View>
 
-          <View style={[styles.kpiCard, styles.kpiCardPink, styles.kpiCardLast]}>
+          <View style={[styles.kpiCard, styles.kpiCardPink]}>
             <Text style={[styles.kpiLabel, { color: '#A03B70' }]}>Women</Text>
             <Text style={[styles.kpiValue, styles.kpiValuePink]}>{femaleTotal}</Text>
             <Text style={styles.kpiHint}>{femaleShare}% of all visits</Text>
+          </View>
+
+          <View style={[styles.kpiCard, styles.kpiCardAmber, styles.kpiCardLast]}>
+            <Text style={[styles.kpiLabel, { color: '#9A6412' }]}>Men : Women</Text>
+            <Text style={[styles.kpiValue, styles.kpiValueAmber]}>{genderRatio}</Text>
+            <Text style={styles.kpiHint}>Men per woman</Text>
           </View>
         </View>
 
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Gender split</Text>
-            <Text style={styles.sectionNote}>Share of all detected visits</Text>
+            <Text style={styles.sectionNote}>Men : Women ratio · {genderRatio}</Text>
           </View>
 
           <View style={styles.splitRow}>
-            <View style={[styles.splitItem, styles.splitItemLast]}>
+            <View style={styles.splitItem}>
               <View style={styles.splitLabelRow}>
                 <Text style={styles.splitLabel}>Men</Text>
-                <Text style={[styles.splitPercent, { color: COLORS.blue }]}>
-                  {maleShare}% · {maleTotal}
+                <Text style={styles.splitMeta}>
+                  <Text style={[styles.splitPercent, { color: COLORS.blue }]}>{maleShare}%</Text> ·{' '}
+                  {maleTotal} visits
                 </Text>
               </View>
 
@@ -376,8 +552,11 @@ const PdfReport = ({
             <View style={[styles.splitItem, styles.splitItemLast]}>
               <View style={styles.splitLabelRow}>
                 <Text style={styles.splitLabel}>Women</Text>
-                <Text style={[styles.splitPercent, { color: COLORS.pink }]}>
-                  {femaleShare}% · {femaleTotal}
+                <Text style={styles.splitMeta}>
+                  <Text style={[styles.splitPercent, { color: COLORS.pink }]}>
+                    {femaleShare}%
+                  </Text>{' '}
+                  · {femaleTotal} visits
                 </Text>
               </View>
 
@@ -396,47 +575,67 @@ const PdfReport = ({
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Visits by age group</Text>
-            <Text style={styles.sectionNote}>Gender mix within each bracket</Text>
+            <Text style={styles.sectionNote}>M : W = men per woman · Share = % of all visits</Text>
           </View>
 
           <View style={styles.tableHeader}>
-            <Text style={[styles.th, { width: 56 }]}>Age group</Text>
+            <Text style={[styles.th, styles.colRange]}>Age group</Text>
             <Text style={[styles.th, styles.barCell]}>Gender mix</Text>
-            <Text style={[styles.th, styles.numCell]}>Men</Text>
-            <Text style={[styles.th, styles.numCell]}>Women</Text>
-            <Text style={[styles.th, styles.numCellTotal]}>Total</Text>
+            <Text style={[styles.th, styles.thRight, styles.colMen]}>Men</Text>
+            <Text style={[styles.th, styles.thRight, styles.colWomen]}>Women</Text>
+            <Text style={[styles.th, styles.thRight, styles.colRatio]}>M : W</Text>
+            <Text style={[styles.th, styles.thRight, styles.colShare]}>Share</Text>
+            <Text style={[styles.th, styles.thRight, styles.colTotal]}>Total</Text>
           </View>
 
-          {ageGroups.map((group, index) => {
+          {ageGroups.map((group) => {
             const rowTotal = group.men + group.women;
             const menWidth = rowTotal ? (group.men / rowTotal) * 100 : 0;
             const womenWidth = rowTotal ? (group.women / rowTotal) * 100 : 0;
-            const isLast = index === ageGroups.length - 1;
 
             return (
-              <View key={group.range} style={[styles.row, isLast && styles.rowLast]}>
-                <Text style={styles.rangeCell}>{group.range}</Text>
+              <View key={group.range} style={styles.row}>
+                <Text style={[styles.rangeCell, styles.colRange]}>{group.range}</Text>
 
-                <View style={styles.barCell}>
-                  <View style={styles.barTrack}>
-                    {group.men > 0 && (
-                      <View style={[styles.barMen, { width: `${menWidth}%` }]} />
-                    )}
-                    {group.women > 0 && (
-                      <View style={[styles.barWomen, { width: `${womenWidth}%` }]} />
-                    )}
-                  </View>
-                </View>
+                <View style={styles.barCell}>{renderBar(menWidth, womenWidth)}</View>
 
-                <Text style={styles.numCell}>{group.men}</Text>
-                <Text style={styles.numCell}>{group.women}</Text>
-                <Text style={styles.numCellTotal}>{rowTotal}</Text>
+                <Text style={[styles.numCell, styles.colMen]}>{group.men}</Text>
+                <Text style={[styles.numCell, styles.colWomen]}>{group.women}</Text>
+                <Text style={[styles.ratioCell, styles.colRatio]}>
+                  {formatRatio(group.men, group.women)}
+                </Text>
+                <Text style={[styles.shareCell, styles.colShare]}>
+                  {formatShare(rowTotal, total)}
+                </Text>
+                <Text style={[styles.totalCell, styles.colTotal]}>{rowTotal}</Text>
               </View>
             );
           })}
 
           {ageGroups.length === 0 && (
-            <Text style={[styles.kpiHint, { paddingVertical: 12 }]}>No visits recorded yet.</Text>
+            <Text style={styles.emptyNote}>No visits recorded yet.</Text>
+          )}
+
+          {ageGroups.length > 0 && (
+            <View style={styles.rowSummary}>
+              <Text style={[styles.rangeCell, styles.rangeCellSummary, styles.colRange]}>
+                All ages
+              </Text>
+
+              <View style={styles.barCell}>{renderBar(maleShare, femaleShare)}</View>
+
+              <Text style={[styles.numCell, styles.summaryCell, styles.colMen]}>{maleTotal}</Text>
+              <Text style={[styles.numCell, styles.summaryCell, styles.colWomen]}>
+                {femaleTotal}
+              </Text>
+              <Text style={[styles.ratioCell, styles.summaryCell, styles.colRatio]}>
+                {genderRatio}
+              </Text>
+              <Text style={[styles.shareCell, styles.summaryCell, styles.colShare]}>
+                {total ? '100.0%' : '0.0%'}
+              </Text>
+              <Text style={[styles.totalCell, styles.summaryTotal, styles.colTotal]}>{total}</Text>
+            </View>
           )}
 
           <View style={styles.legendRow}>
@@ -449,8 +648,54 @@ const PdfReport = ({
               <View style={[styles.legendDot, { backgroundColor: COLORS.pink }]} />
               <Text style={styles.legendText}>Women</Text>
             </View>
+
+            <Text style={styles.legendHint}>
+              Percentages are rounded; ratios are expressed per woman.
+            </Text>
           </View>
         </View>
+
+        {largestGroup && highestRatioGroup && (
+          <View style={[styles.section, { marginBottom: 0 }]}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Key takeaways</Text>
+              <Text style={styles.sectionNote}>Standout ratios from current visits</Text>
+            </View>
+
+            <View style={styles.highlightRow}>
+              <View style={[styles.highlightCard, styles.highlightCardPurple]}>
+                <Text style={styles.highlightLabel}>Largest age group</Text>
+                <Text style={[styles.highlightValue, { color: COLORS.purple }]}>
+                  {largestGroup.range}
+                </Text>
+                <Text style={styles.highlightHint}>
+                  {largestGroup.rowTotal} visits · {formatShare(largestGroup.rowTotal, total)} of
+                  all visits
+                </Text>
+              </View>
+
+              <View style={[styles.highlightCard, styles.highlightCardBlue]}>
+                <Text style={styles.highlightLabel}>Highest men : women</Text>
+                <Text style={[styles.highlightValue, { color: '#2D5CC7' }]}>
+                  {highestRatioGroup.range}
+                </Text>
+                <Text style={styles.highlightHint}>
+                  {highestRatioGroup.women === 0
+                    ? `${highestRatioGroup.men} men, no women recorded`
+                    : `${formatRatio(highestRatioGroup.men, highestRatioGroup.women)} men per woman`}
+                </Text>
+              </View>
+
+              <View style={[styles.highlightCard, styles.highlightCardPink, styles.highlightCardLast]}>
+                <Text style={styles.highlightLabel}>Overall balance</Text>
+                <Text style={[styles.highlightValue, { color: '#C63B80' }]}>{genderRatio}</Text>
+                <Text style={styles.highlightHint}>
+                  Men {maleShare}% · Women {femaleShare}%
+                </Text>
+              </View>
+            </View>
+          </View>
+        )}
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>DemogAlx · Customer Insights Report</Text>

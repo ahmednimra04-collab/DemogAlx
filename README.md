@@ -30,7 +30,7 @@ Typical use cases include retail footfall demos, event analytics, and computer-v
 - **Live dashboard** — total visits, men / women split, and report count with automatic refresh every 5 seconds (paused in hidden tabs, with a stale-data banner if a later poll fails).
 - **Age-group distribution** — grouped bar chart across `0-10` through `61+` brackets.
 - **Gender split** — donut chart with counts, percentages, and a total.
-- **One-page PDF reports** — a concise A4 report built natively with `@react-pdf/renderer` (vector text and bars, no screenshots), loaded only when you click **Download report**.
+- **One-page PDF reports** — a concise A4 report built natively with `@react-pdf/renderer` (vector text and bars, no screenshots), loaded only when you click **Download report**. It includes men-to-women ratios overall and per age bracket, age-group shares, and key takeaways.
 - **Stable predictions** — per-face tracking with majority-vote gender smoothing, median age smoothing, and a throttled write policy (at most one record per 10 seconds).
 - **Resilient UI** — skeleton loading states, offline/error state with retry, empty state before the first detection, error boundary, and a 404 page.
 - **Colourful responsive design** — mesh-gradient surfaces, vivid hero banner, tinted KPI cards, Inter for UI text, Source Serif 4 headings, and a purple `#5428D8` primary accent.
