@@ -6,42 +6,17 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 export function useResponsive(query, start, end) {
   const theme = useTheme();
 
-  const mediaUp = useMediaQuery(theme.breakpoints.up(start));
-
-  const mediaDown = useMediaQuery(theme.breakpoints.down(start));
-
-  const mediaBetween = useMediaQuery(theme.breakpoints.between(start, end));
-
-  const mediaOnly = useMediaQuery(theme.breakpoints.only(start));
+  let mediaQuery;
 
   if (query === 'up') {
-    return mediaUp;
+    mediaQuery = theme.breakpoints.up(start);
+  } else if (query === 'down') {
+    mediaQuery = theme.breakpoints.down(start);
+  } else if (query === 'between') {
+    mediaQuery = theme.breakpoints.between(start, end);
+  } else {
+    mediaQuery = theme.breakpoints.only(start);
   }
 
-  if (query === 'down') {
-    return mediaDown;
-  }
-
-  if (query === 'between') {
-    return mediaBetween;
-  }
-
-  return mediaOnly;
-}
-
-// ----------------------------------------------------------------------
-
-export function useWidth() {
-  const theme = useTheme();
-
-  const keys = [...theme.breakpoints.keys].reverse();
-
-  return (
-    keys.reduce((output, key) => {
-      // eslint-disable-next-line react-hooks/rules-of-hooks
-      const matches = useMediaQuery(theme.breakpoints.up(key));
-
-      return !output && matches ? key : output;
-    }, null) || 'xs'
-  );
+  return useMediaQuery(mediaQuery);
 }

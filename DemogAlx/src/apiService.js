@@ -1,15 +1,50 @@
 import axios from 'axios';
 
-// Define the URL for the API endpoint
-const API_URL = 'http://127.0.0.1:5000/api/predictions/aggregated';
+// ----------------------------------------------------------------------
 
-// Function to fetch predictions from the API
-export const fetchAggregatedPredictions = async () => {
+const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+
+export const api = axios.create({
+  baseURL: API_BASE_URL,
+  withCredentials: true,
+  timeout: 10000,
+});
+
+let unauthorizedHandler = null;
+
+export function setUnauthorizedHandler(handler) {
+  unauthorizedHandler = handler;
+}
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401 && unauthorizedHandler) {
+      unauthorizedHandler();
+    }
+    return Promise.reject(error);
+  }
+);
+
+export const fetchAggregatedPredictions = async ({ signal } = {}) => {
   try {
-    const response = await axios.get(API_URL);
-    // console.log(response, "Testing of data")
+    const response = await api.get('/predictions/aggregated', { signal });
     return response.data;
   } catch (error) {
-    throw new Error('Failed to fetch aggregated predictions from the API');
+    if (axios.isCancel(error) || error.code === 'ERR_CANCELED') {
+      throw error;
+    }
+
+    if (error.response) {
+      const message =
+        error.response.data?.error || `Request failed with status ${error.response.status}`;
+      throw new Error(message);
+    }
+
+    if (error.code === 'ECONNABORTED') {
+      throw new Error('The detection service took too long to respond');
+    }
+
+    throw new Error('Unable to reach the detection service');
   }
 };

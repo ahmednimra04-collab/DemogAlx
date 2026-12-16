@@ -1,7 +1,11 @@
-import { Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
+import { Suspense, StrictMode } from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
+
+import { AuthProvider } from 'src/auth';
+
+import PageLoader from 'src/components/page-loader';
 
 import App from './app';
 
@@ -10,11 +14,15 @@ import App from './app';
 const root = ReactDOM.createRoot(document.getElementById('root'));
 
 root.render(
-  <HelmetProvider>
-    <BrowserRouter>
-      <Suspense>
-        <App />
-      </Suspense>
-    </BrowserRouter>
-  </HelmetProvider>
+  <StrictMode>
+    <HelmetProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <Suspense fallback={<PageLoader />}>
+            <App />
+          </Suspense>
+        </AuthProvider>
+      </BrowserRouter>
+    </HelmetProvider>
+  </StrictMode>
 );

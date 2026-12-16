@@ -2,15 +2,12 @@ import PropTypes from 'prop-types';
 import { forwardRef } from 'react';
 
 import Box from '@mui/material/Box';
-import { useTheme } from '@mui/material/styles';
 
 import { RouterLink } from 'src/routes/components';
 
 // ----------------------------------------------------------------------
 
 const Logo = forwardRef(({ disabledLink = false, sx, ...other }, ref) => {
-  const theme = useTheme();
-
   const logo = (
     <Box
       ref={ref}
@@ -18,21 +15,22 @@ const Logo = forwardRef(({ disabledLink = false, sx, ...other }, ref) => {
       sx={{
         display: 'inline-flex',
         alignItems: 'baseline',
-        color: theme.palette.text.primary,
-        fontFamily: theme.typography.fontFamily,
-        fontSize: 19,
-        fontWeight: 700,
+        fontFamily: "'Inter', 'Helvetica Neue', Arial, sans-serif",
+        fontSize: 21,
+        fontWeight: 800,
         letterSpacing: '-0.035em',
         lineHeight: 1,
         textDecoration: 'none',
+        background: 'linear-gradient(120deg, #5428D8 0%, #7C5CFC 45%, #E34D97 100%)',
+        WebkitBackgroundClip: 'text',
+        backgroundClip: 'text',
+        WebkitTextFillColor: 'transparent',
+        color: 'transparent',
         ...sx,
       }}
       {...other}
     >
-      Demog
-      <Box component="span" sx={{ color: theme.palette.primary.main, ml: '1px' }}>
-        Alx
-      </Box>
+      DemogAlx
     </Box>
   );
 

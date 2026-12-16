@@ -1,73 +1,97 @@
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
 
 import { RouterLink } from 'src/routes/components';
 
 import Logo from 'src/components/logo';
+import Iconify from 'src/components/iconify';
 
 // ----------------------------------------------------------------------
 
 export default function NotFoundView() {
-  const renderHeader = (
-    <Box
-      component="header"
-      sx={{
-        top: 0,
-        left: 0,
-        width: 1,
-        lineHeight: 0,
-        position: 'fixed',
-        p: (theme) => ({ xs: theme.spacing(3, 3, 0), sm: theme.spacing(5, 5, 0) }),
-      }}
-    >
-      <Logo />
-    </Box>
-  );
-
   return (
     <>
-      {renderHeader}
+      <Box
+        component="header"
+        sx={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: 1,
+          p: { xs: 3, sm: 5 },
+        }}
+      >
+        <Logo />
+      </Box>
 
-      <Container>
+      <Box
+        sx={{
+          position: 'relative',
+          overflow: 'hidden',
+          minHeight: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          px: 3,
+          py: 12,
+        }}
+      >
         <Box
           sx={{
-            py: 12,
-            maxWidth: 480,
-            mx: 'auto',
-            display: 'flex',
-            minHeight: '100vh',
+            position: 'relative',
+            zIndex: 1,
+            width: 1,
+            maxWidth: 620,
             textAlign: 'center',
-            alignItems: 'center',
-            flexDirection: 'column',
-            justifyContent: 'center',
+            p: { xs: 4, md: 6 },
+            borderRadius: '32px',
+            border: '1px solid rgba(255, 255, 255, 0.8)',
+            backgroundColor: 'rgba(255, 255, 255, 0.78)',
+            backdropFilter: 'blur(16px)',
+            WebkitBackdropFilter: 'blur(16px)',
+            boxShadow: '0 40px 90px -44px rgba(84, 40, 216, 0.5)',
           }}
         >
-          <Typography variant="h3" sx={{ mb: 3 }}>
+          <Typography
+            component="div"
+            sx={{
+              fontFamily: "'Source Serif 4', Georgia, serif",
+              fontSize: { xs: 96, md: 132 },
+              fontWeight: 600,
+              lineHeight: 0.9,
+              letterSpacing: '-0.04em',
+              background: 'linear-gradient(120deg, #5428D8 0%, #E34D97 52%, #FF9F43 100%)',
+              WebkitBackgroundClip: 'text',
+              backgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              color: 'transparent',
+            }}
+          >
+            404
+          </Typography>
+
+          <Typography variant="h3" sx={{ mt: 2.5 }}>
             Sorry, page not found!
           </Typography>
 
-          <Typography sx={{ color: 'text.secondary' }}>
+          <Typography sx={{ mt: 1.5, color: 'text.secondary' }}>
             Sorry, we couldn’t find the page you’re looking for. Perhaps you’ve mistyped the URL? Be
             sure to check your spelling.
           </Typography>
 
-          <Box
-            component="img"
-            src="/assets/illustrations/illustration_404.svg"
-            sx={{
-              mx: 'auto',
-              height: 260,
-              my: { xs: 5, sm: 10 },
-            }}
-          />
-
-          <Button href="/" size="large" variant="contained" component={RouterLink}>
+          <Button
+            href="/"
+            size="large"
+            variant="contained"
+            component={RouterLink}
+            startIcon={<Iconify icon="tabler:home" width={18} />}
+            sx={{ mt: 4 }}
+          >
             Go to Home
           </Button>
         </Box>
-      </Container>
+      </Box>
     </>
   );
 }

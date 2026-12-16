@@ -1,10 +1,14 @@
 import PropTypes from 'prop-types';
 import { forwardRef } from 'react';
-import { Icon } from '@iconify/react';
+import { Icon, addCollection } from '@iconify/react/offline';
 
 import Box from '@mui/material/Box';
 
+import tablerIcons from './tabler-icons.json';
+
 // ----------------------------------------------------------------------
+
+addCollection(tablerIcons);
 
 const Iconify = forwardRef(({ icon, width = 20, sx, ...other }, ref) => (
   <Box

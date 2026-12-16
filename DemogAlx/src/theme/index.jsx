@@ -13,20 +13,17 @@ import { customShadows } from './custom-shadows';
 // ----------------------------------------------------------------------
 
 export default function ThemeProvider({ children }) {
-  const memoizedValue = useMemo(
-    () => ({
+  const theme = useMemo(() => {
+    const base = createTheme({
       palette: palette(),
       typography,
       shadows: shadows(),
       customShadows: customShadows(),
       shape: { borderRadius: 12 },
-    }),
-    []
-  );
+    });
 
-  const theme = createTheme(memoizedValue);
-
-  theme.components = overrides(theme);
+    return createTheme(base, { components: overrides(base) });
+  }, []);
 
   return (
     <MUIThemeProvider theme={theme}>

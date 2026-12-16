@@ -1,28 +1,35 @@
 """
 DemogAlx - Automatic Setup Script
 ==================================
-This script sets up the entire backend automatically.
+This script sets up the entire backend and frontend automatically.
 Just run: python setup_project.py
 """
 
-import subprocess
-import sys
 import os
 import platform
+import subprocess
+import sys
 
 # ──────────────────────────────────────────────
 #  CONFIGURATION
 # ──────────────────────────────────────────────
-REQUIRED_PACKAGES = [
+REQUIRED_IMPORTS = [
     "flask",
-    "flask-cors",
+    "flask_cors",
+    "flask_limiter",
     "tensorflow",
-    "opencv-python==4.10.0.84",
+    "cv2",
     "numpy",
+    "werkzeug",
 ]
+IMPORT_CHECK = "import " + ", ".join(REQUIRED_IMPORTS)
 
-VENV_DIR = ".venv311"
+VENV_DIR = ".venv"
 BACKEND_DIR = "age_gen_detect"
+FRONTEND_DIR = "DemogAlx"
+MODEL_FILE = "age_gender_detection_model.h5"
+REQUIREMENTS_FILE = os.path.join(BACKEND_DIR, "requirements.txt")
+SEED_SCRIPT = os.path.join(BACKEND_DIR, "seed_users.py")
 
 # ──────────────────────────────────────────────
 
@@ -69,20 +76,25 @@ def check_python_version():
     print_success(f"Python {major}.{minor} is compatible!")
 
 
+def check_model_file():
+    """Verify the trained Keras model is present before setup continues."""
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    model_path = os.path.join(script_dir, MODEL_FILE)
+
+    if not os.path.exists(model_path):
+        print_error(f"Model file not found: {MODEL_FILE}")
+        print("      Place the trained model in the project root, then run setup again.")
+        input("\n  Press Enter to exit...")
+        sys.exit(1)
+
+    print_success(f"Found {MODEL_FILE}")
+
+
 def get_venv_python():
     """Get the path to the Python executable inside the venv"""
     if platform.system() == "Windows":
         return os.path.join(VENV_DIR, "Scripts", "python.exe")
-    else:
-        return os.path.join(VENV_DIR, "bin", "python")
-
-
-def get_venv_pip():
-    """Get the path to pip inside the venv"""
-    if platform.system() == "Windows":
-        return os.path.join(VENV_DIR, "Scripts", "pip.exe")
-    else:
-        return os.path.join(VENV_DIR, "bin", "pip")
+    return os.path.join(VENV_DIR, "bin", "python")
 
 
 def create_venv():
@@ -110,62 +122,89 @@ def create_venv():
 
 
 def install_packages():
-    """Install all required packages into the venv"""
-    venv_pip = get_venv_pip()
+    """Install all pinned Python packages into the venv using python -m pip"""
+    venv_python = get_venv_python()
 
-    # First upgrade pip itself
+    if not os.path.exists(REQUIREMENTS_FILE):
+        print_error(f"Requirements file not found: {REQUIREMENTS_FILE}")
+        input("\n  Press Enter to exit...")
+        sys.exit(1)
+
     print("      Upgrading pip...")
     subprocess.run(
-        [venv_pip, "install", "--upgrade", "pip"],
+        [venv_python, "-m", "pip", "install", "--upgrade", "pip"],
         capture_output=True,
         text=True,
     )
 
-    # Check if packages are already installed
-    venv_python = get_venv_python()
     check = subprocess.run(
-        [venv_python, "-c", "import flask; import tensorflow; import cv2"],
+        [venv_python, "-c", IMPORT_CHECK],
         capture_output=True,
         text=True,
     )
 
     if check.returncode == 0:
-        print_success("All packages are already installed, skipping.")
+        print_success("All Python packages are already installed, skipping.")
         return
 
-    # Install packages
-    print("      Installing packages (this will take a few minutes)...")
+    print("      Installing pinned packages (this will take a few minutes)...")
     print("      Please wait, TensorFlow is a large download (~500 MB)...\n")
 
     result = subprocess.run(
-        [venv_pip, "install"] + REQUIRED_PACKAGES,
+        [venv_python, "-m", "pip", "install", "-r", REQUIREMENTS_FILE],
         text=True,
     )
 
     if result.returncode != 0:
-        print_error("Some packages failed to install!")
+        print_error("Some Python packages failed to install!")
         print("      Try running this script again.")
         input("\n  Press Enter to exit...")
         sys.exit(1)
 
-    print_success("All packages installed successfully!")
+    verify = subprocess.run(
+        [venv_python, "-c", IMPORT_CHECK],
+        capture_output=True,
+        text=True,
+    )
+
+    if verify.returncode != 0:
+        print_error("Packages installed, but required imports still failed:")
+        print(f"      {verify.stderr.strip()}")
+        input("\n  Press Enter to exit...")
+        sys.exit(1)
+
+    print_success("All Python packages installed successfully!")
+
+
+def seed_demo_user():
+    """Create or update the demo login using the seed script."""
+    print("      Seeding the demo login account...")
+    result = subprocess.run(
+        [get_venv_python(), SEED_SCRIPT],
+        cwd=BACKEND_DIR,
+        text=True,
+    )
+
+    if result.returncode != 0:
+        print_error("Could not seed the demo user!")
+        input("\n  Press Enter to exit...")
+        sys.exit(1)
+
+    print_success("Demo user ready!")
 
 
 def install_frontend():
-    """Install frontend npm packages"""
-    frontend_dir = "DemogAlx"
-
-    # Check if node_modules exists
-    if os.path.exists(os.path.join(frontend_dir, "node_modules")):
+    """Install frontend npm packages (npm ci when package-lock.json exists)"""
+    if os.path.exists(os.path.join(FRONTEND_DIR, "node_modules")):
         print_success("Frontend packages already installed, skipping.")
         return
 
-    # Check if npm is available
     npm_cmd = "npm.cmd" if platform.system() == "Windows" else "npm"
     check = subprocess.run(
         [npm_cmd, "--version"],
         capture_output=True,
         text=True,
+        shell=False,
     )
 
     if check.returncode != 0:
@@ -176,12 +215,15 @@ def install_frontend():
         input("\n  Press Enter to exit...")
         sys.exit(1)
 
+    has_lockfile = os.path.exists(os.path.join(FRONTEND_DIR, "package-lock.json"))
+    install_command = [npm_cmd, "ci" if has_lockfile else "install", "--no-audit", "--no-fund"]
+
     print(f"      npm version: {check.stdout.strip()}")
-    print("      Installing frontend packages...")
+    print(f"      Installing frontend packages with npm {'ci' if has_lockfile else 'install'}...")
 
     result = subprocess.run(
-        [npm_cmd, "install"],
-        cwd=frontend_dir,
+        install_command,
+        cwd=FRONTEND_DIR,
         text=True,
     )
 
@@ -198,24 +240,26 @@ def print_run_instructions():
     is_windows = platform.system() == "Windows"
 
     if is_windows:
-        activate_cmd = r".venv311\Scripts\activate"
+        activate_cmd = r".venv\Scripts\activate"
     else:
-        activate_cmd = "source .venv311/bin/activate"
+        activate_cmd = "source .venv/bin/activate"
 
     print_header("SETUP COMPLETE!")
-    print("""
-  To run the project, open 3 Command Prompt windows:
+    print(
+        f"""
+  Demo login: admin@demogalx.local / DemogAlx#2026
+  (Override before seeding with DEMOGALX_ADMIN_EMAIL / DEMOGALX_ADMIN_PASSWORD.)
+
+  To run the project, open 3 terminals:
 
   TERMINAL 1 (Backend API):
-""")
-    print(f"    {activate_cmd}")
-    print("""    cd age_gen_detect
+    {activate_cmd}
+    cd age_gen_detect
     python backapi.py
 
   TERMINAL 2 (Webcam Detection):
-""")
-    print(f"    {activate_cmd}")
-    print("""    cd age_gen_detect
+    {activate_cmd}
+    cd age_gen_detect
     python p1.py
 
   TERMINAL 3 (Frontend Dashboard):
@@ -224,11 +268,11 @@ def print_run_instructions():
     npm run dev
 
   Then open http://localhost:3030 in your browser.
-""")
+"""
+    )
 
 
 def main():
-    # Make sure we're in the project root directory
     script_dir = os.path.dirname(os.path.abspath(__file__))
     os.chdir(script_dir)
 
@@ -236,23 +280,24 @@ def main():
     print("\n  This will set up everything you need to run the project.")
     print("  Please wait, this may take a few minutes on first run.\n")
 
-    # Step 1: Check Python version
     print_step(1, "Checking Python version...")
     check_python_version()
 
-    # Step 2: Create virtual environment
-    print_step(2, "Setting up Python virtual environment...")
+    print_step(2, "Checking for the trained model...")
+    check_model_file()
+
+    print_step(3, "Setting up Python virtual environment...")
     create_venv()
 
-    # Step 3: Install Python packages
-    print_step(3, "Installing Python packages...")
+    print_step(4, "Installing pinned Python packages...")
     install_packages()
 
-    # Step 4: Install frontend packages
-    print_step(4, "Installing frontend packages...")
+    print_step(5, "Seeding the demo user...")
+    seed_demo_user()
+
+    print_step(6, "Installing frontend packages...")
     install_frontend()
 
-    # Step 5: Show run instructions
     print_run_instructions()
 
     input("  Press Enter to close this window...")

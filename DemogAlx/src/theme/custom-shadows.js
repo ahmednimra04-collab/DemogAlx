@@ -14,10 +14,10 @@ export function customShadows() {
     z20: `0 16px 36px -14px ${alpha(grey[900], 0.12)}`,
     z24: `0 20px 44px -18px ${alpha(grey[900], 0.14)}`,
     //
-    card: `0 1px 2px 0 ${alpha(grey[900], 0.04)}, 0 12px 32px -24px ${alpha(grey[900], 0.18)}`,
-    dropdown: `0 8px 24px -8px ${alpha(grey[900], 0.16)}`,
-    dialog: `0 24px 64px -16px ${alpha(common.black, 0.24)}`,
+    card: `0 2px 4px 0 ${alpha(grey[900], 0.04)}, 0 22px 48px -26px ${alpha(primary.main, 0.38)}`,
+    dropdown: `0 12px 32px -10px ${alpha(grey[900], 0.18)}, 0 10px 24px -16px ${alpha(primary.main, 0.35)}`,
+    dialog: `0 24px 64px -16px ${alpha(common.black, 0.28)}`,
     //
-    primary: `0 8px 20px -10px ${alpha(primary.main, 0.4)}`,
+    primary: `0 12px 26px -12px ${alpha(primary.main, 0.6)}`,
   };
 }

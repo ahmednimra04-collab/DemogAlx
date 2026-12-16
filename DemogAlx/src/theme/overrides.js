@@ -1,6 +1,8 @@
 import { alpha } from '@mui/material/styles';
 import { outlinedInputClasses } from '@mui/material/OutlinedInput';
 
+import { meshBackground } from './palette';
+
 // ----------------------------------------------------------------------
 
 export function overrides(theme) {
@@ -23,29 +25,37 @@ export function overrides(theme) {
           margin: 0,
           padding: 0,
           width: '100%',
-          height: '100%',
+          minHeight: '100vh',
           colorScheme: 'light',
+          color: palette.text.primary,
           backgroundColor: palette.background.default,
+          backgroundImage: meshBackground,
+          backgroundAttachment: 'fixed',
+          overflowX: 'hidden',
           WebkitFontSmoothing: 'antialiased',
           MozOsxFontSmoothing: 'grayscale',
         },
         '#root': {
           width: '100%',
-          height: '100%',
+          minHeight: '100vh',
         },
         '*::-webkit-scrollbar': {
-          width: 8,
-          height: 8,
+          width: 10,
+          height: 10,
         },
         '*::-webkit-scrollbar-thumb': {
-          borderRadius: 8,
-          backgroundColor: alpha(palette.grey[500], 0.32),
+          borderRadius: 999,
+          backgroundColor: alpha(palette.primary.main, 0.28),
         },
         '*::-webkit-scrollbar-thumb:hover': {
-          backgroundColor: alpha(palette.grey[500], 0.5),
+          backgroundColor: alpha(palette.primary.main, 0.45),
         },
         '*::-webkit-scrollbar-track': {
           backgroundColor: 'transparent',
+        },
+        '::selection': {
+          backgroundColor: alpha(palette.primary.main, 0.2),
+          color: palette.text.primary,
         },
         input: {
           '&[type=number]': {
@@ -83,7 +93,7 @@ export function overrides(theme) {
     MuiBackdrop: {
       styleOverrides: {
         root: {
-          backgroundColor: alpha(palette.grey[900], 0.4),
+          backgroundColor: alpha(palette.grey[900], 0.45),
         },
         invisible: {
           background: 'transparent',
@@ -107,32 +117,38 @@ export function overrides(theme) {
           paddingInline: theme.spacing(3),
         },
         containedPrimary: {
-          backgroundColor: palette.primary.main,
-          boxShadow: 'none',
+          color: palette.primary.contrastText,
+          background: 'linear-gradient(135deg, #5428D8 0%, #7B4DEB 50%, #E34D97 100%)',
+          boxShadow: `0 12px 26px -14px ${alpha(palette.primary.main, 0.85)}`,
           '&:hover': {
-            backgroundColor: palette.primary.dark,
+            background: 'linear-gradient(135deg, #4020B0 0%, #6438D9 50%, #C93C84 100%)',
+            boxShadow: `0 14px 28px -14px ${alpha(palette.primary.main, 0.9)}`,
+          },
+          '&.Mui-disabled': {
+            color: palette.grey[600],
+            background: palette.grey[200],
             boxShadow: 'none',
           },
         },
         containedSecondary: {
-          backgroundColor: palette.secondary.main,
+          background: 'linear-gradient(135deg, #E34D97 0%, #FF9F43 100%)',
           '&:hover': {
-            backgroundColor: palette.secondary.dark,
+            background: 'linear-gradient(135deg, #BD3277 0%, #E8852E 100%)',
           },
         },
         outlined: {
-          borderColor: palette.grey[300],
+          borderColor: alpha(palette.primary.main, 0.24),
           color: palette.text.primary,
           '&:hover': {
-            borderColor: palette.grey[400],
-            backgroundColor: palette.grey[100],
+            borderColor: palette.primary.main,
+            backgroundColor: alpha(palette.primary.main, 0.06),
           },
         },
         text: {
           color: palette.text.secondary,
           '&:hover': {
             color: palette.primary.main,
-            backgroundColor: alpha(palette.primary.main, 0.04),
+            backgroundColor: alpha(palette.primary.main, 0.06),
           },
         },
       },
@@ -145,8 +161,8 @@ export function overrides(theme) {
         root: {
           position: 'relative',
           zIndex: 0,
-          border: `1px solid ${palette.divider}`,
-          borderRadius: 16,
+          border: `1px solid ${alpha(palette.primary.main, 0.1)}`,
+          borderRadius: 20,
           backgroundColor: palette.background.paper,
           backgroundImage: 'none',
           boxShadow: theme.customShadows.card,
@@ -171,9 +187,9 @@ export function overrides(theme) {
       styleOverrides: {
         root: {
           borderRadius: 999,
-          fontWeight: theme.typography.fontWeightMedium,
-          backgroundColor: palette.grey[100],
-          color: palette.text.secondary,
+          fontWeight: theme.typography.fontWeightSemiBold,
+          backgroundColor: alpha(palette.primary.main, 0.09),
+          color: palette.primary.dark,
         },
       },
     },
@@ -196,11 +212,11 @@ export function overrides(theme) {
     MuiIconButton: {
       styleOverrides: {
         root: {
-          borderRadius: 8,
+          borderRadius: 10,
           color: palette.text.secondary,
           '&:hover': {
-            color: palette.text.primary,
-            backgroundColor: palette.grey[100],
+            color: palette.primary.main,
+            backgroundColor: alpha(palette.primary.main, 0.08),
           },
         },
       },
@@ -219,26 +235,32 @@ export function overrides(theme) {
     MuiMenuItem: {
       styleOverrides: {
         root: {
-          borderRadius: 6,
+          borderRadius: 8,
           marginInline: theme.spacing(1),
           ...theme.typography.body2,
+          '&:hover': {
+            backgroundColor: alpha(palette.primary.main, 0.07),
+          },
         },
       },
     },
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
-          borderRadius: 10,
-          backgroundColor: palette.background.paper,
+          borderRadius: 12,
+          backgroundColor: 'rgba(255, 255, 255, 0.92)',
           [`& .${outlinedInputClasses.notchedOutline}`]: {
             borderColor: palette.grey[300],
           },
           '&:hover .MuiOutlinedInput-notchedOutline': {
-            borderColor: palette.grey[400],
+            borderColor: palette.primary.light,
+          },
+          '&.Mui-focused': {
+            backgroundColor: palette.background.paper,
           },
           '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
             borderColor: palette.primary.main,
-            borderWidth: 1,
+            borderWidth: 1.5,
           },
         },
       },
@@ -256,9 +278,10 @@ export function overrides(theme) {
     MuiPopover: {
       styleOverrides: {
         paper: {
-          borderRadius: 12,
-          border: `1px solid ${palette.divider}`,
+          borderRadius: 16,
+          border: `1px solid ${alpha(palette.primary.main, 0.12)}`,
           boxShadow: theme.customShadows.dropdown,
+          overflow: 'hidden',
         },
       },
     },
@@ -278,13 +301,13 @@ export function overrides(theme) {
       styleOverrides: {
         tooltip: {
           padding: theme.spacing(0.75, 1.25),
-          borderRadius: 6,
+          borderRadius: 8,
           fontSize: 12,
           fontWeight: theme.typography.fontWeightMedium,
-          backgroundColor: palette.grey[900],
+          backgroundColor: '#2B2140',
         },
         arrow: {
-          color: palette.grey[900],
+          color: '#2B2140',
         },
       },
     },

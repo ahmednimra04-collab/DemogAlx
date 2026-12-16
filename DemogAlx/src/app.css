@@ -1,14 +1,11 @@
-/* scrollbar */
-@import 'simplebar-react/dist/simplebar.min.css';
-
-/* hidden PDF download anchor (triggered programmatically) */
-.hidden-link {
-  display: none;
-}
-
 /* smooth page scrolling */
 html {
   scroll-behavior: smooth;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* keep chart text consistent with the interface */

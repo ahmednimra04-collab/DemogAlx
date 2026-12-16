@@ -1,87 +1,225 @@
+import math
+import os
+import sys
+import time
+from collections import Counter, deque
+from statistics import median
+
 import cv2
 import numpy as np
 from tensorflow.keras.models import load_model
-from collections import deque
-import sqlite3
-import time
-import os
 
-# Load model from the project root directory (one level up from this script)
-script_dir = os.path.dirname(os.path.abspath(__file__))
-model_path = os.path.join(script_dir, '..', 'age_gender_detection_model.h5')
-model = load_model(model_path)
+from db import get_db_connection, init_db
 
-gender_labels = {0: 'Male', 1: 'Female'}
+# ----------------------------------------------------------------------
 
-age_predictions = deque(maxlen=100)
-gender_predictions = deque(maxlen=100)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_PATH = os.environ.get(
+    'DEMOGALX_MODEL_PATH',
+    os.path.join(BASE_DIR, '..', 'age_gender_detection_model.h5'),
+)
 
-face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
+GENDER_LABELS = {0: 'Male', 1: 'Female'}
+INPUT_SIZE = (128, 128)
+SMOOTHING_WINDOW = 100
+INFERENCE_INTERVAL_SECONDS = 0.5
+WRITE_INTERVAL_SECONDS = 10
+MIN_FACE_SIZE = (30, 30)
+TRACK_MATCH_FACTOR = 0.9
+MIN_TRACK_DISTANCE = 60.0
 
-conn = sqlite3.connect('predictions.db')
-cursor = conn.cursor()
-
-
-cursor.execute('''CREATE TABLE IF NOT EXISTS predictions
-                  (gender TEXT, age INTEGER)''')
-conn.commit()
-
-
-threshold_seconds = 10
-previous_detection_time = None
 
 def preprocess_image(image):
-    resized_image = cv2.resize(image, (128, 128))
-    gray_image = cv2.cvtColor(resized_image, cv2.COLOR_BGR2GRAY)
-    normalized_image = gray_image / 255.0
-    processed_image = normalized_image.reshape(1, 128, 128, 1)
-    return processed_image
+    """Convert a BGR face crop into the model's float32 grayscale input."""
+    if image is None or image.size == 0:
+        raise ValueError('Cannot preprocess an empty face crop')
 
-def predict_age_and_gender(image):
+    if image.ndim == 3:
+        gray_image = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    else:
+        gray_image = image
+
+    resized_image = cv2.resize(gray_image, INPUT_SIZE)
+    normalized_image = resized_image.astype(np.float32) / 255.0
+    return normalized_image.reshape(1, 128, 128, 1)
+
+
+def predict_age_and_gender(model, image):
     processed_image = preprocess_image(image)
-    pred_gender, pred_age = model.predict(processed_image)
-    gender_label = gender_labels[int(round(pred_gender[0][0]))]
-    age_prediction = pred_age[0][0]
-    return gender_label, age_prediction
+    pred_gender, pred_age = model(processed_image, training=False)
 
-def get_smoothed_predictions(predictions, new_prediction):
-    predictions.append(new_prediction)
-    smoothed_prediction = max(set(predictions), key=predictions.count) 
-    return smoothed_prediction
+    gender_score = float(np.asarray(pred_gender, dtype=np.float32).reshape(-1)[0])
+    age_prediction = float(np.asarray(pred_age, dtype=np.float32).reshape(-1)[0])
 
-cap = cv2.VideoCapture(0)
+    gender_label = GENDER_LABELS[int(round(gender_score))]
+    age = int(np.clip(round(age_prediction), 0, 120))
+    return gender_label, age
 
-while True:
-    ret, frame = cap.read()
-    if not ret:
-        break
 
-    gray_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-    faces = face_cascade.detectMultiScale(gray_frame, scaleFactor=1.1, minNeighbors=5, minSize=(30, 30))
+def create_track(center, frame_index):
+    return {
+        'center': center,
+        'last_seen': frame_index,
+        'last_inference': None,
+        'genders': deque(maxlen=SMOOTHING_WINDOW),
+        'ages': deque(maxlen=SMOOTHING_WINDOW),
+        'gender': None,
+        'age': None,
+    }
 
-    for (x, y, w, h) in faces:
-        face = frame[y:y+h, x:x+w]
 
-        gender, age = predict_age_and_gender(face)
+def find_track(tracks, center, face_size, frame_index):
+    """Find the nearest unmatched track for a face in the current frame."""
+    match_threshold = max(MIN_TRACK_DISTANCE, TRACK_MATCH_FACTOR * face_size)
+    best_track = None
+    best_distance = None
 
-        smoothed_gender = get_smoothed_predictions(gender_predictions, gender)
-        smoothed_age = get_smoothed_predictions(age_predictions, int(round(age)))
+    for track in tracks:
+        if track['last_seen'] == frame_index:
+            continue
 
-        cv2.rectangle(frame, (x, y), (x+w, y+h), (255, 0, 0), 2)
-        cv2.putText(frame, f'Gender: {smoothed_gender}, Age: {smoothed_age}', (x, y-10), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (36, 255, 12), 2)
+        distance = math.hypot(center[0] - track['center'][0], center[1] - track['center'][1])
+        if distance <= match_threshold and (best_distance is None or distance < best_distance):
+            best_track = track
+            best_distance = distance
 
-        current_time = time.time()
-        if previous_detection_time is None or current_time - previous_detection_time >= threshold_seconds:
-            cursor.execute("INSERT INTO predictions (gender, age) VALUES (?, ?)", (smoothed_gender, smoothed_age))
-            conn.commit()
-            previous_detection_time = current_time
+    return best_track
 
-    cv2.imshow('Age and Gender Detection', frame)
 
-    if cv2.waitKey(1) & 0xFF == ord('q'):
-        break
+def update_smoothed_prediction(track, gender, age):
+    track['genders'].append(gender)
+    track['ages'].append(age)
+    track['gender'] = Counter(track['genders']).most_common(1)[0][0]
+    track['age'] = max(0, int(round(float(median(track['ages'])))))
 
-cap.release()
-cv2.destroyAllWindows()
 
-conn.close()
+def run_detector():
+    model_path = os.path.abspath(MODEL_PATH)
+    if not os.path.exists(model_path):
+        print(f'Error: model file not found at {model_path}', file=sys.stderr)
+        return 1
+
+    face_cascade = cv2.CascadeClassifier(
+        cv2.data.haarcascades + 'haarcascade_frontalface_default.xml'
+    )
+    if face_cascade.empty():
+        print('Error: OpenCV could not load the face detection cascade.', file=sys.stderr)
+        return 1
+
+    init_db()
+    model = load_model(model_path, compile=False)
+
+    camera_index = int(os.environ.get('DEMOGALX_CAMERA_INDEX', '0'))
+    cap = None
+    connection = None
+    window_created = False
+
+    try:
+        cap = cv2.VideoCapture(camera_index)
+        if not cap.isOpened():
+            print(
+                f'Error: could not open webcam at index {camera_index}. '
+                'Check that a camera is connected and not in use by another app.',
+                file=sys.stderr,
+            )
+            return 1
+
+        connection = get_db_connection()
+        tracks = []
+        frame_index = 0
+        last_log_time = None
+
+        while True:
+            ret, frame = cap.read()
+            if not ret:
+                print('Warning: the webcam stream ended unexpectedly.', file=sys.stderr)
+                break
+
+            gray_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+            faces = face_cascade.detectMultiScale(
+                gray_frame,
+                scaleFactor=1.1,
+                minNeighbors=5,
+                minSize=MIN_FACE_SIZE,
+            )
+
+            for (x, y, w, h) in faces:
+                face = frame[y : y + h, x : x + w]
+                center = (x + (w / 2.0), y + (h / 2.0))
+                track = find_track(tracks, center, max(w, h), frame_index)
+
+                if track is None:
+                    track = create_track(center, frame_index)
+                    tracks.append(track)
+                else:
+                    track['center'] = center
+                    track['last_seen'] = frame_index
+
+                now = time.monotonic()
+                should_infer = (
+                    track['last_inference'] is None
+                    or now - track['last_inference'] >= INFERENCE_INTERVAL_SECONDS
+                )
+
+                if should_infer:
+                    try:
+                        gender, age = predict_age_and_gender(model, face)
+                    except (cv2.error, ValueError) as error:
+                        print(f'Warning: skipping a face frame: {error}', file=sys.stderr)
+                        track['last_seen'] = frame_index
+                        continue
+
+                    update_smoothed_prediction(track, gender, age)
+                    track['last_inference'] = now
+
+                cv2.rectangle(frame, (x, y), (x + w, y + h), (216, 40, 84), 2)
+                cv2.putText(
+                    frame,
+                    f'{track["gender"]}, age {track["age"]}',
+                    (x, max(20, y - 10)),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.75,
+                    (36, 179, 34),
+                    2,
+                )
+
+                if last_log_time is None or now - last_log_time >= WRITE_INTERVAL_SECONDS:
+                    connection.execute(
+                        '''
+                        INSERT INTO predictions (gender, age, created_at)
+                        VALUES (?, ?, CURRENT_TIMESTAMP)
+                        ''',
+                        (track['gender'], track['age']),
+                    )
+                    connection.commit()
+                    last_log_time = now
+
+            # Drop tracks that were not seen this frame. This resets smoothing
+            # after the face leaves, and also clears all buffers on no-face frames.
+            tracks = [track for track in tracks if track['last_seen'] == frame_index]
+
+            if not window_created:
+                window_created = True
+
+            cv2.imshow('DemogAlx - Age and Gender Detection', frame)
+
+            if cv2.waitKey(1) & 0xFF == ord('q'):
+                break
+
+            frame_index += 1
+
+        return 0
+    finally:
+        if connection is not None:
+            connection.close()
+        if cap is not None:
+            cap.release()
+        if window_created:
+            try:
+                cv2.destroyAllWindows()
+            except cv2.error:
+                pass
+
+
+if __name__ == '__main__':
+    sys.exit(run_detector())
