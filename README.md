@@ -252,6 +252,7 @@ Returns detection counts grouped by gender and age bracket. Requires a valid ses
 | Login rate-limit storage | `DEMOGALX_RATELIMIT_STORAGE_URI` | `memory://` |
 | Database path | `DEMOGALX_DB_PATH` | `age_gen_detect/predictions.db` |
 | Camera index | `DEMOGALX_CAMERA_INDEX` | `0` |
+| Camera backend | `DEMOGALX_CAMERA_BACKEND` (`dshow`, `msmf`, `v4l2`, `any`) | `dshow` then `any` on Windows; `any` elsewhere |
 | Model path (detector) | `DEMOGALX_MODEL_PATH` | `../age_gender_detection_model.h5` |
 | Admin seed credentials | `DEMOGALX_ADMIN_EMAIL`, `DEMOGALX_ADMIN_PASSWORD`, `DEMOGALX_ADMIN_NAME` | demo account above |
 | Frontend API base | `VITE_API_URL` in `DemogAlx/.env` | `/api` |

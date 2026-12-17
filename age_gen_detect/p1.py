@@ -27,6 +27,10 @@ WRITE_INTERVAL_SECONDS = 10
 MIN_FACE_SIZE = (30, 30)
 TRACK_MATCH_FACTOR = 0.9
 MIN_TRACK_DISTANCE = 60.0
+RECONNECT_ATTEMPTS = 5
+RECONNECT_DELAY_SECONDS = 0.5
+MAX_RECONNECT_CYCLES = 10
+STABLE_FRAMES_BEFORE_RESET = 100
 
 
 def preprocess_image(image):
@@ -46,7 +50,7 @@ def preprocess_image(image):
 
 def predict_age_and_gender(model, image):
     processed_image = preprocess_image(image)
-    pred_gender, pred_age = model(processed_image, training=False)
+    pred_gender, pred_age = model([processed_image], training=False)
 
     gender_score = float(np.asarray(pred_gender, dtype=np.float32).reshape(-1)[0])
     age_prediction = float(np.asarray(pred_age, dtype=np.float32).reshape(-1)[0])
@@ -93,6 +97,37 @@ def update_smoothed_prediction(track, gender, age):
     track['age'] = max(0, int(round(float(median(track['ages'])))))
 
 
+def get_camera_backends():
+    configured = os.environ.get('DEMOGALX_CAMERA_BACKEND', '').strip().lower()
+    backend_options = {
+        'any': cv2.CAP_ANY,
+        'dshow': getattr(cv2, 'CAP_DSHOW', cv2.CAP_ANY),
+        'msmf': getattr(cv2, 'CAP_MSMF', cv2.CAP_ANY),
+        'v4l2': getattr(cv2, 'CAP_V4L2', cv2.CAP_ANY),
+    }
+
+    if configured:
+        return [backend_options.get(configured, cv2.CAP_ANY)]
+
+    # DirectShow is more tolerant of MSMF stream drops on Windows.
+    if os.name == 'nt':
+        return [getattr(cv2, 'CAP_DSHOW', cv2.CAP_ANY), cv2.CAP_ANY]
+    return [cv2.CAP_ANY]
+
+
+def open_camera(camera_index):
+    for backend in get_camera_backends():
+        cap = cv2.VideoCapture(camera_index, backend)
+        if cap.isOpened():
+            for _ in range(3):
+                ret, frame = cap.read()
+                if ret and frame is not None:
+                    return cap
+                time.sleep(0.05)
+        cap.release()
+    return None
+
+
 def run_detector():
     model_path = os.path.abspath(MODEL_PATH)
     if not os.path.exists(model_path):
@@ -115,8 +150,8 @@ def run_detector():
     window_created = False
 
     try:
-        cap = cv2.VideoCapture(camera_index)
-        if not cap.isOpened():
+        cap = open_camera(camera_index)
+        if cap is None:
             print(
                 f'Error: could not open webcam at index {camera_index}. '
                 'Check that a camera is connected and not in use by another app.',
@@ -128,12 +163,47 @@ def run_detector():
         tracks = []
         frame_index = 0
         last_log_time = None
+        reconnect_cycles = 0
+        frames_since_reconnect = 0
 
         while True:
             ret, frame = cap.read()
-            if not ret:
-                print('Warning: the webcam stream ended unexpectedly.', file=sys.stderr)
-                break
+            if not ret or frame is None:
+                cap.release()
+                cap = None
+
+                if reconnect_cycles >= MAX_RECONNECT_CYCLES:
+                    print(
+                        'Warning: the webcam stream ended unexpectedly and could not be '
+                        'reconnected. Check that the camera is still connected and not in '
+                        'use by another app.',
+                        file=sys.stderr,
+                    )
+                    break
+
+                for _attempt in range(RECONNECT_ATTEMPTS):
+                    time.sleep(RECONNECT_DELAY_SECONDS)
+                    cap = open_camera(camera_index)
+                    if cap is not None:
+                        break
+
+                if cap is None:
+                    print(
+                        'Warning: the webcam stream ended unexpectedly and could not be '
+                        'reconnected. Check that the camera is still connected and not in '
+                        'use by another app.',
+                        file=sys.stderr,
+                    )
+                    break
+
+                reconnect_cycles += 1
+                frames_since_reconnect = 0
+                print('Warning: webcam stream interrupted; reconnected.', file=sys.stderr)
+                continue
+
+            frames_since_reconnect += 1
+            if frames_since_reconnect >= STABLE_FRAMES_BEFORE_RESET:
+                reconnect_cycles = 0
 
             gray_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
             faces = face_cascade.detectMultiScale(
