@@ -181,8 +181,9 @@ export default function LoginView() {
           <Box sx={{ position: 'relative', zIndex: 1 }}>
             <Logo
               disabledLink
-              sx={{
-                fontSize: 25,
+              size={64}
+              wordmarkSx={{
+                fontSize: 28,
                 background: 'linear-gradient(120deg, #FFFFFF 0%, #FFE3F2 60%, #FFD1A8 100%)',
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',

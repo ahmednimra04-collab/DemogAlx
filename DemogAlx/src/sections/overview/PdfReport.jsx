@@ -1,5 +1,7 @@
 import PropTypes from 'prop-types';
-import { Page, Text, View, Document, StyleSheet } from '@react-pdf/renderer';
+import { Page, Text, View, Image, Document, StyleSheet } from '@react-pdf/renderer';
+
+import logoImage from 'src/assets/demogalx-logo.jpeg';
 
 // ----------------------------------------------------------------------
 
@@ -20,8 +22,8 @@ const COLORS = {
 
 const styles = StyleSheet.create({
   page: {
-    paddingTop: 34,
-    paddingBottom: 28,
+    paddingTop: 30,
+    paddingBottom: 22,
     paddingHorizontal: 36,
     backgroundColor: '#FFFFFF',
     fontFamily: 'Helvetica',
@@ -32,18 +34,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 16,
+    marginBottom: 12,
   },
   brandRow: {
+    position: 'relative',
     flexDirection: 'row',
     alignItems: 'center',
+    paddingLeft: 25,
   },
-  brandDot: {
-    width: 9,
-    height: 9,
-    borderRadius: 5,
-    marginRight: 6,
-    backgroundColor: COLORS.purple,
+  brandLogo: {
+    position: 'absolute',
+    left: 0,
+    top: -3,
+    width: 19.2,
+    height: 18,
+    objectFit: 'contain',
   },
   brand: {
     fontSize: 10,
@@ -72,8 +77,8 @@ const styles = StyleSheet.create({
     height: 4,
     borderRadius: 2,
     overflow: 'hidden',
-    marginTop: 16,
-    marginBottom: 22,
+    marginTop: 12,
+    marginBottom: 16,
   },
   stripeSeg: {
     flexGrow: 1,
@@ -81,13 +86,13 @@ const styles = StyleSheet.create({
   },
   kpiRow: {
     flexDirection: 'row',
-    marginBottom: 28,
+    marginBottom: 20,
   },
   kpiCard: {
     flexGrow: 1,
     flexBasis: 0,
     marginRight: 10,
-    paddingVertical: 15,
+    paddingVertical: 12,
     paddingHorizontal: 12,
     borderRadius: 10,
     backgroundColor: '#F6F2FF',
@@ -118,10 +123,11 @@ const styles = StyleSheet.create({
     color: '#D9CFFF',
   },
   kpiValue: {
-    marginTop: 7,
+    marginTop: 5,
     fontSize: 22,
     fontFamily: 'Helvetica-Bold',
     color: COLORS.ink,
+    maxLines: 1,
   },
   kpiValueLight: {
     color: '#FFFFFF',
@@ -136,7 +142,7 @@ const styles = StyleSheet.create({
     color: '#B26A00',
   },
   kpiHint: {
-    marginTop: 5,
+    marginTop: 4,
     fontSize: 8,
     color: COLORS.muted,
   },
@@ -144,13 +150,13 @@ const styles = StyleSheet.create({
     color: '#D9CFFF',
   },
   section: {
-    marginBottom: 30,
+    marginBottom: 20,
   },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 11,
+    marginBottom: 8,
   },
   sectionTitle: {
     fontSize: 12,
@@ -212,7 +218,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Helvetica-Bold',
     color: COLORS.muted,
     textTransform: 'uppercase',
-    letterSpacing: 0.4,
+    maxLines: 1,
   },
   thRight: {
     textAlign: 'right',
@@ -220,45 +226,45 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 11.5,
+    paddingVertical: 9,
     borderBottomWidth: 1,
     borderBottomColor: '#F4F1FA',
   },
   rowSummary: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: 12,
-    paddingBottom: 4,
+    paddingTop: 10,
+    paddingBottom: 3,
     borderTopWidth: 1.5,
     borderTopColor: '#D9CFF5',
   },
   colRange: {
-    width: 54,
-    paddingRight: 6,
+    width: 56,
+    paddingRight: 8,
     flexShrink: 0,
   },
   colMen: {
-    width: 38,
-    paddingRight: 6,
+    width: 46,
+    paddingRight: 8,
     flexShrink: 0,
   },
   colWomen: {
-    width: 46,
-    paddingRight: 6,
+    width: 52,
+    paddingRight: 8,
     flexShrink: 0,
   },
   colRatio: {
-    width: 46,
-    paddingRight: 6,
+    width: 54,
+    paddingRight: 8,
     flexShrink: 0,
   },
   colShare: {
-    width: 44,
-    paddingRight: 6,
+    width: 50,
+    paddingRight: 8,
     flexShrink: 0,
   },
   colTotal: {
-    width: 46,
+    width: 54,
     flexShrink: 0,
   },
   barCell: {
@@ -293,22 +299,26 @@ const styles = StyleSheet.create({
     fontSize: 9,
     color: COLORS.ink,
     textAlign: 'right',
+    maxLines: 1,
   },
   ratioCell: {
     fontSize: 8.5,
     color: COLORS.ink,
     textAlign: 'right',
+    maxLines: 1,
   },
   shareCell: {
     fontSize: 9,
     color: COLORS.muted,
     textAlign: 'right',
+    maxLines: 1,
   },
   totalCell: {
     fontSize: 9,
     fontFamily: 'Helvetica-Bold',
     color: COLORS.purple,
     textAlign: 'right',
+    maxLines: 1,
   },
   summaryCell: {
     fontFamily: 'Helvetica-Bold',
@@ -326,7 +336,7 @@ const styles = StyleSheet.create({
   legendRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 16,
+    marginTop: 10,
   },
   legendItem: {
     flexDirection: 'row',
@@ -355,7 +365,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     flexBasis: 0,
     marginRight: 12,
-    paddingVertical: 13,
+    paddingVertical: 10,
     paddingHorizontal: 14,
     borderRadius: 10,
     backgroundColor: COLORS.faint,
@@ -380,7 +390,7 @@ const styles = StyleSheet.create({
     color: COLORS.muted,
   },
   highlightValue: {
-    marginTop: 6,
+    marginTop: 4,
     fontSize: 18,
     fontFamily: 'Helvetica-Bold',
   },
@@ -481,7 +491,7 @@ const PdfReport = ({
       <Page size="A4" style={styles.page}>
         <View style={styles.topBar}>
           <View style={styles.brandRow}>
-            <View style={styles.brandDot} />
+            <Image src={logoImage} style={styles.brandLogo} />
             <Text style={styles.brand}>DemogAlx</Text>
           </View>
 
