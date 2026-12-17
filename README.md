@@ -13,6 +13,8 @@ DemogAlx is an end-to-end computer vision project that turns a live camera feed 
 
 ![DemogAlx dashboard](docs/dashboard.png)
 
+![DemogAlx login page](docs/login.png)
+
 ---
 
 ## Overview
@@ -109,7 +111,8 @@ project/
 │       ├── components/             # Logo, icons, charts, error boundary, loader
 │       └── theme/                  # Palette, typography, overrides
 └── docs/
-    └── dashboard.png               # README screenshot
+    ├── dashboard.png               # README dashboard screenshot
+    └── login.png                   # README login screenshot
 ```
 
 ## Getting started
